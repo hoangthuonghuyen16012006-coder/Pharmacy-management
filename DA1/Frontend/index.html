@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý thuốc</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+  <script>
+    // Áp dụng chế độ sáng/tối và font đã lưu TRƯỚC khi trang hiển thị (tránh nháy màu)
+    (function () {
+      var theme = null, font = null;
+      try { theme = localStorage.getItem('app-theme'); font = localStorage.getItem('app-font'); } catch (e) {}
+      if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-bs-theme', theme);
+      document.documentElement.setAttribute('data-font', font || 'be-vietnam');
+      document.documentElement.classList.add('auth-pending');
+    })();
+  </script>
+</head>
+<body>
+
+<nav class="navbar app-navbar sticky-top">
+  <div class="container-fluid px-4">
+    <span class="navbar-brand app-brand"><span class="brand-icon"><i class="bi bi-capsule-pill"></i></span>Quản lý thuốc</span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-body-secondary d-none d-md-inline me-2" id="todayLabel"></span>
+      <div class="dropdown">
+        <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Đổi font chữ" title="Font chữ"><i class="bi bi-fonts"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end" id="fontMenu">
+          <li><h6 class="dropdown-header">Font chữ</h6></li>
+          <li><button class="dropdown-item" type="button" data-font="be-vietnam" style="font-family:'Be Vietnam Pro'">Be Vietnam Pro <i class="bi bi-check2"></i></button></li>
+          <li><button class="dropdown-item" type="button" data-font="nunito" style="font-family:'Nunito'">Nunito <i class="bi bi-check2"></i></button></li>
+          <li><button class="dropdown-item" type="button" data-font="quicksand" style="font-family:'Quicksand'">Quicksand <i class="bi bi-check2"></i></button></li>
+          <li><button class="dropdown-item" type="button" data-font="lexend" style="font-family:'Lexend'">Lexend <i class="bi bi-check2"></i></button></li>
+          <li><button class="dropdown-item" type="button" data-font="montserrat" style="font-family:'Montserrat'">Montserrat <i class="bi bi-check2"></i></button></li>
+          <li><button class="dropdown-item" type="button" data-font="system" style="font-family:system-ui">Font hệ thống <i class="bi bi-check2"></i></button></li>
+        </ul>
+      </div>
+      <button class="btn btn-icon" type="button" id="themeToggle" aria-label="Chuyển sang chế độ tối" title="Chế độ tối"><i class="bi bi-moon-stars"></i></button>
+      <div class="dropdown">
+        <button class="btn user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
+          <span class="user-avatar" id="userAvatar">?</span>
+          <span class="d-none d-sm-inline fw-medium" id="userName"></span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><h6 class="dropdown-header" id="userInfo"></h6></li>
+          <li><button class="dropdown-item" type="button" id="btnChangePassword"><span><i class="bi bi-key me-2"></i>Đổi mật khẩu</span></button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item" type="button" id="btnLogout"><span><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid px-4 py-4">
+
+  <!-- Thẻ thống kê (bấm để lọc) -->
+  <div class="row g-3 mb-4" id="statCards">
+    <div class="col-6 col-lg"><div class="card stat-card h-100" data-status=""><div class="card-body d-flex align-items-center gap-3">
+      <div class="stat-icon icon-pink"><i class="bi bi-capsule"></i></div>
+      <div><div class="stat-label">Loại thuốc</div><div class="stat-value" id="statTotal">–</div></div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card h-100" data-status=""><div class="card-body d-flex align-items-center gap-3">
+      <div class="stat-icon icon-green"><i class="bi bi-box-seam"></i></div>
+      <div><div class="stat-label">Tổng tồn kho</div><div class="stat-value" id="statStock">–</div><div class="small text-body-secondary" id="statValue"></div></div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card h-100" data-status="low_stock"><div class="card-body d-flex align-items-center gap-3">
+      <div class="stat-icon icon-amber"><i class="bi bi-graph-down-arrow"></i></div>
+      <div><div class="stat-label">Sắp hết hàng</div><div class="stat-value" id="statLow">–</div></div></div></div></div>
+    <div class="col-6 col-lg"><div class="card stat-card h-100" data-status="expiring"><div class="card-body d-flex align-items-center gap-3">
+      <div class="stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="stat-label" id="statExpiringLabel">Sắp hết hạn</div><div class="stat-value" id="statExpiring">–</div></div></div></div></div>
+    <div class="col-12 col-lg"><div class="card stat-card h-100" data-status="expired"><div class="card-body d-flex align-items-center gap-3">
+      <div class="stat-icon icon-red"><i class="bi bi-x-octagon"></i></div>
+      <div><div class="stat-label">Đã hết hạn</div><div class="stat-value" id="statExpired">–</div></div></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Cột trái: nhóm thuốc -->
+    <div class="col-lg-3">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+          <span class="fw-semibold"><i class="bi bi-tags me-1 text-primary"></i>Nhóm thuốc</span>
+          <button class="btn btn-sm btn-soft" id="btnAddCategory" title="Thêm nhóm"><i class="bi bi-plus-lg"></i></button>
+        </div>
+        <div class="list-group list-group-flush" id="categoryList">
+          <div class="list-group-item text-muted small">Đang tải…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: danh sách thuốc -->
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-2 align-items-center mb-3">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-control" id="searchInput" placeholder="Tìm theo tên hoặc mã thuốc…" maxlength="100">
+              </div>
+            </div>
+            <div class="col-6 col-md-2">
+              <select class="form-select" id="statusFilter" aria-label="Lọc trạng thái">
+                <option value="">Tất cả trạng thái</option>
+                <option value="valid">Còn hạn</option>
+                <option value="expiring">Sắp hết hạn</option>
+                <option value="expired">Đã hết hạn</option>
+                <option value="low_stock">Sắp hết hàng</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <select class="form-select" id="sortSelect" aria-label="Sắp xếp">
+                <option value="name">Tên A–Z</option>
+                <option value="code">Mã thuốc</option>
+                <option value="expiry">HSD gần nhất</option>
+                <option value="stock">Tồn kho ít nhất</option>
+                <option value="price_desc">Đơn giá cao nhất</option>
+                <option value="newest">Mới thêm</option>
+              </select>
+            </div>
+            <div class="col-md-3 text-md-end">
+              <button class="btn btn-primary w-100 w-md-auto" id="btnAddMedicine"><i class="bi bi-plus-lg me-1"></i>Thêm thuốc</button>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="small text-muted" id="resultInfo"></div>
+            <button class="btn btn-link btn-sm text-decoration-none d-none" id="btnClearFilters"><i class="bi bi-x-circle me-1"></i>Xóa bộ lọc</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Tên thuốc</th>
+                  <th>Nhóm</th>
+                  <th class="text-end">Số lượng</th>
+                  <th class="text-end">Tồn kho</th>
+                  <th class="text-end">Đơn giá</th>
+                  <th>Hạn sử dụng</th>
+                  <th class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="medicineTable">
+                <tr><td colspan="8" class="text-center text-muted py-5">Đang tải…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <select class="form-select form-select-sm w-auto" id="perPageSelect" aria-label="Số dòng mỗi trang">
+              <option value="10">10 / trang</option>
+              <option value="20">20 / trang</option>
+              <option value="50">50 / trang</option>
+            </select>
+            <ul class="pagination pagination-sm mb-0" id="pagination"></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal: thêm / sửa thuốc -->
+<div class="modal fade" id="medicineModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <form class="modal-content" id="medicineForm" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="medicineModalTitle">Thêm thuốc</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger d-none" id="formAlert"></div>
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Mã thuốc <span class="text-danger">*</span></label>
+            <input class="form-control text-uppercase" name="code" required maxlength="20" pattern="[A-Za-z0-9_\-]{2,20}" placeholder="VD: PARA500">
+            <div class="invalid-feedback">Mã 2–20 ký tự: chữ, số, - hoặc _.</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Tên thuốc <span class="text-danger">*</span></label>
+            <input class="form-control" name="name" required maxlength="255" placeholder="VD: Paracetamol 500mg">
+            <div class="invalid-feedback">Vui lòng nhập tên thuốc.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nhóm thuốc <span class="text-danger">*</span></label>
+            <select class="form-select" name="category_id" required></select>
+            <div class="invalid-feedback">Vui lòng chọn nhóm thuốc.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Đơn vị tính <span class="text-danger">*</span></label>
+            <select class="form-select" name="unit" required></select>
+            <div class="invalid-feedback">Vui lòng chọn đơn vị.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Hoạt chất / hàm lượng</label>
+            <input class="form-control" name="active_ingredient" maxlength="255">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nhà sản xuất</label>
+            <input class="form-control" name="manufacturer" maxlength="150">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Số lượng <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" name="quantity" required min="0" step="1">
+            <div class="invalid-feedback">Số nguyên ≥ 0.</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" name="stock" required min="0" step="1">
+            <div class="invalid-feedback">Số nguyên ≥ 0, không lớn hơn số lượng.</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Tồn tối thiểu</label>
+            <input type="number" class="form-control" name="min_stock" min="0" step="1" value="10">
+            <div class="invalid-feedback">Số nguyên ≥ 0.</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" name="unit_price" required min="0" step="any">
+            <div class="invalid-feedback">Đơn giá ≥ 0.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Hạn sử dụng <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" name="expiry_date" required>
+            <div class="invalid-feedback">Vui lòng chọn hạn sử dụng.</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Ghi chú</label>
+            <input class="form-control" name="description" maxlength="2000">
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveMedicine"><i class="bi bi-check-lg me-1"></i>Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: xem chi tiết -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detailTitle">Chi tiết thuốc</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" id="btnDetailEdit"><i class="bi bi-pencil me-1"></i>Sửa</button>
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: nhóm thuốc -->
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="categoryForm" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="categoryModalTitle">Thêm nhóm thuốc</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="mb-3">
+          <label class="form-label">Tên nhóm <span class="text-danger">*</span></label>
+          <input class="form-control" name="name" required maxlength="100">
+          <div class="invalid-feedback">Vui lòng nhập tên nhóm.</div>
+        </div>
+        <div>
+          <label class="form-label">Mô tả</label>
+          <input class="form-control" name="description" maxlength="255">
+          <div class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: xác nhận xóa -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Xác nhận xóa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="confirmMessage"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete"><i class="bi bi-trash me-1"></i>Xóa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: đổi mật khẩu -->
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="passwordForm" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-key me-2"></i>Đổi mật khẩu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Mật khẩu hiện tại</label>
+          <input type="password" class="form-control" name="current_password" required autocomplete="current-password">
+          <div class="invalid-feedback">Vui lòng nhập mật khẩu hiện tại.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mật khẩu mới</label>
+          <input type="password" class="form-control" name="new_password" required minlength="6" maxlength="72" autocomplete="new-password">
+          <div class="invalid-feedback">Mật khẩu mới tối thiểu 6 ký tự.</div>
+        </div>
+        <div>
+          <label class="form-label">Nhập lại mật khẩu mới</label>
+          <input type="password" class="form-control" name="confirm_password" required autocomplete="new-password">
+          <div class="invalid-feedback">Mật khẩu nhập lại chưa khớp.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Đổi mật khẩu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Thông báo -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+'use strict';
+
+// ============================================================
+// FRONTEND - gọi backend api.php bằng fetch, hiển thị bằng Bootstrap
+// ============================================================
+// Frontend/index.html gọi sang Backend/api.php (2 thư mục nằm cạnh nhau trong cùng dự án)
+const API = '../Backend/api.php';
+const LOGIN_PAGE = 'login.html';
+
+const state = {
+  q: '', category_id: '', status: '', sort: 'name', page: 1, per_page: 10,
+  categories: [], units: [], expiringDays: 30,
+  editingId: null, detailId: null, onConfirm: null,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const modals = {};
+
+// ---------- Tiện ích ----------
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 });
+const number = new Intl.NumberFormat('vi-VN');
+const formatDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+
+/** Gọi API, trả JSON; ném lỗi kèm message và errors theo trường nếu thất bại. */
+async function api(params, options = {}) {
+  const url = `${API}?${new URLSearchParams(params)}`;
+  const headers = { 'X-Requested-With': 'fetch' };
+  if (options.body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(url, {
+    method: options.method || 'GET',
+    credentials: 'same-origin',
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  if (res.status === 401) {               // chưa đăng nhập hoặc hết phiên
+    location.replace(LOGIN_PAGE);
+    throw { message: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' };
+  }
+  let json;
+  try { json = await res.json(); } catch { throw { message: `Máy chủ trả về dữ liệu không hợp lệ (HTTP ${res.status}). Kiểm tra PHP và cấu hình database.` }; }
+  if (!res.ok || json.success === false) throw json;
+  return json;
+}
+
+function toast(message, type = 'success') {
+  const icons = { success: 'check-circle-fill', danger: 'x-circle-fill', warning: 'exclamation-triangle-fill' };
+  const el = document.createElement('div');
+  el.className = `toast align-items-center text-bg-${type} border-0`;
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="d-flex"><div class="toast-body"><i class="bi bi-${icons[type] || 'info-circle'} me-2"></i>${escapeHtml(message)}</div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button></div>`;
+  $('#toastContainer').appendChild(el);
+  const t = new bootstrap.Toast(el, { delay: 3500 });
+  el.addEventListener('hidden.bs.toast', () => el.remove());
+  t.show();
+}
+
+function expiryBadge(m) {
+  if (m.expiry_status === 'expired') return `<span class="badge badge-soft-danger">Hết hạn ${Math.abs(m.days_to_expiry)} ngày</span>`;
+  if (m.expiry_status === 'expiring') return `<span class="badge badge-soft-warning">Còn ${m.days_to_expiry} ngày</span>`;
+  return `<span class="badge badge-soft-success">Còn hạn</span>`;
+}
+
+// ---------- Tải dữ liệu ----------
+async function loadStats() {
+  try {
+    const { data } = await api({ action: 'stats' });
+    state.units = data.units;
+    state.expiringDays = data.expiring_days;
+    $('#statTotal').textContent = number.format(data.total_medicines);
+    $('#statStock').textContent = number.format(data.total_stock);
+    $('#statValue').textContent = 'Giá trị: ' + money.format(data.stock_value);
+    $('#statLow').textContent = number.format(data.low_stock);
+    $('#statExpiring').textContent = number.format(data.expiring);
+    $('#statExpired').textContent = number.format(data.expired);
+    $('#statExpiringLabel').textContent = `Sắp hết hạn (≤ ${data.expiring_days} ngày)`;
+  } catch (e) {
+    toast(e.message || 'Không tải được thống kê.', 'danger');
+  }
+}
+
+async function loadCategories() {
+  try {
+    const { data } = await api({ action: 'categories' });
+    state.categories = data;
+    renderCategories();
+  } catch (e) {
+    $('#categoryList').innerHTML = `<div class="list-group-item text-danger small">${escapeHtml(e.message || 'Không tải được nhóm thuốc.')}</div>`;
+  }
+}
+
+async function loadMedicines() {
+  const tbody = $('#medicineTable');
+  tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-5"><div class="spinner-border spinner-border-sm me-2"></div>Đang tải…</td></tr>';
+  try {
+    const params = { action: 'medicines', page: state.page, per_page: state.per_page, sort: state.sort };
+    if (state.q) params.q = state.q;
+    if (state.category_id) params.category_id = state.category_id;
+    if (state.status) params.status = state.status;
+    const res = await api(params);
+    renderMedicines(res.data);
+    renderPagination(res.pagination);
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-5"><i class="bi bi-exclamation-circle me-1"></i>${escapeHtml(e.message || 'Không tải được danh sách thuốc.')}</td></tr>`;
+    $('#pagination').innerHTML = '';
+    $('#resultInfo').textContent = '';
+  }
+  updateFilterUi();
+}
+
+const refreshAll = () => Promise.all([loadStats(), loadCategories(), loadMedicines()]);
+
+// ---------- Hiển thị ----------
+function renderCategories() {
+  const total = state.categories.reduce((s, c) => s + c.medicine_count, 0);
+  const item = (c) => {
+    const active = String(state.category_id) === String(c.id);
+    return `<div class="list-group-item list-group-item-action category-item d-flex align-items-center ${active ? 'active' : ''}" data-id="${c.id}">
+      <span class="flex-grow-1 text-truncate" title="${escapeHtml(c.description)}">${escapeHtml(c.name)}</span>
+      <span class="actions me-2">
+        <button class="btn btn-sm border-0 py-0 px-1" data-cat-edit="${c.id}" title="Sửa nhóm"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm danger border-0 py-0 px-1" data-cat-delete="${c.id}" title="Xóa nhóm"><i class="bi bi-trash"></i></button>
+      </span>
+      <span class="badge badge-count">${c.medicine_count}</span>
+    </div>`;
+  };
+  const allActive = !state.category_id;
+  $('#categoryList').innerHTML =
+    `<div class="list-group-item list-group-item-action category-item d-flex align-items-center ${allActive ? 'active' : ''}" data-id="">
+      <span class="flex-grow-1"><i class="bi bi-grid me-2"></i>Tất cả nhóm</span>
+      <span class="badge badge-count">${total}</span>
+    </div>` + state.categories.map(item).join('');
+}
+
+function renderMedicines(rows) {
+  const tbody = $('#medicineTable');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Không có thuốc phù hợp.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((m) => `
+    <tr>
+      <td class="med-code">${escapeHtml(m.code)}</td>
+      <td>
+        <a href="#" class="med-name" data-view="${m.id}">${escapeHtml(m.name)}</a>
+        <div class="stat-label">${escapeHtml(m.active_ingredient || '')}</div>
+      </td>
+      <td><span class="badge badge-category">${escapeHtml(m.category_name)}</span></td>
+      <td class="text-end">${number.format(m.quantity)}</td>
+      <td class="text-end">
+        <span class="${m.low_stock ? 'text-low-stock' : ''}">${number.format(m.stock)}</span>
+        <span class="small text-muted">${escapeHtml(m.unit)}</span>
+        ${m.low_stock ? '<i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="Dưới mức tồn tối thiểu"></i>' : ''}
+      </td>
+      <td class="text-end">${money.format(m.unit_price)}</td>
+      <td><div>${formatDate(m.expiry_date)}</div>${expiryBadge(m)}</td>
+      <td class="text-end text-nowrap">
+        <button class="btn-action" data-view="${m.id}" title="Xem"><i class="bi bi-eye"></i></button>
+        <button class="btn-action" data-edit="${m.id}" title="Sửa"><i class="bi bi-pencil"></i></button>
+        <button class="btn-action danger" data-delete="${m.id}" data-name="${escapeHtml(m.name)}" data-code="${escapeHtml(m.code)}" title="Xóa"><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderPagination(p) {
+  const from = p.total ? (p.page - 1) * p.per_page + 1 : 0;
+  const to = Math.min(p.page * p.per_page, p.total);
+  $('#resultInfo').textContent = p.total ? `Hiển thị ${from}–${to} / ${p.total} thuốc` : '';
+  if (p.total_pages <= 1) { $('#pagination').innerHTML = ''; return; }
+  const btn = (page, label, disabled = false, active = false) =>
+    `<li class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}"><a class="page-link" href="#" data-page="${page}">${label}</a></li>`;
+  let html = btn(p.page - 1, '&laquo;', p.page === 1);
+  for (let i = 1; i <= p.total_pages; i++) {
+    if (i === 1 || i === p.total_pages || Math.abs(i - p.page) <= 1) html += btn(i, i, false, i === p.page);
+    else if (Math.abs(i - p.page) === 2) html += '<li class="page-item disabled"><span class="page-link">…</span></li>';
+  }
+  html += btn(p.page + 1, '&raquo;', p.page === p.total_pages);
+  $('#pagination').innerHTML = html;
+}
+
+function updateFilterUi() {
+  const filtered = state.q || state.category_id || state.status;
+  $('#btnClearFilters').classList.toggle('d-none', !filtered);
+  document.querySelectorAll('#statCards .stat-card').forEach((c) =>
+    c.classList.toggle('active', !!state.status && c.dataset.status === state.status));
+}
+
+// ---------- Form thêm / sửa thuốc ----------
+function fillSelects(form) {
+  form.category_id.innerHTML = '<option value="">-- Chọn nhóm --</option>' +
+    state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  form.unit.innerHTML = '<option value="">-- Chọn đơn vị --</option>' +
+    state.units.map((u) => `<option>${escapeHtml(u)}</option>`).join('');
+}
+
+function clearFormErrors(form) {
+  form.classList.remove('was-validated');
+  form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+  const alert = form.querySelector('.alert');
+  if (alert) alert.classList.add('d-none');
+}
+
+/** Hiện lỗi từ backend ngay dưới từng ô nhập. */
+function showFormErrors(form, err) {
+  const errors = err.errors || {};
+  Object.entries(errors).forEach(([field, msg]) => {
+    const input = form.elements[field];
+    if (!input) return;
+    input.classList.add('is-invalid');
+    const fb = input.parentElement.querySelector('.invalid-feedback');
+    if (fb) fb.textContent = msg;
+  });
+  const alert = form.querySelector('.alert');
+  if (Object.keys(errors).length) {
+    toast(err.message || 'Dữ liệu chưa hợp lệ.', 'warning');
+  } else if (alert) {
+    alert.textContent = err.message || 'Có lỗi xảy ra.';
+    alert.classList.remove('d-none');
+  } else {
+    toast(err.message || 'Có lỗi xảy ra.', 'danger');
+  }
+}
+
+async function openMedicineForm(id = null) {
+  const form = $('#medicineForm');
+  form.reset();
+  clearFormErrors(form);
+  fillSelects(form);
+  state.editingId = id;
+  $('#medicineModalTitle').textContent = id ? 'Sửa thông tin thuốc' : 'Thêm thuốc mới';
+  if (id) {
+    try {
+      const { data } = await api({ action: 'medicines', id });
+      ['code', 'name', 'category_id', 'unit', 'active_ingredient', 'manufacturer', 'quantity', 'stock',
+        'min_stock', 'unit_price', 'expiry_date', 'description'].forEach((f) => { form.elements[f].value = data[f] ?? ''; });
+    } catch (e) { toast(e.message || 'Không tải được thuốc.', 'danger'); return; }
+  } else if (state.category_id) {
+    form.category_id.value = state.category_id;
+  }
+  modals.medicine.show();
+}
+
+async function submitMedicine(e) {
+  e.preventDefault();
+  const form = e.target;
+  clearFormErrors(form);
+  const stock = Number(form.stock.value), qty = Number(form.quantity.value);
+  form.stock.setCustomValidity(form.stock.value !== '' && form.quantity.value !== '' && stock > qty ? 'stock' : '');
+  if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+
+  const body = Object.fromEntries(new FormData(form));
+  delete body.id;
+  const btn = $('#btnSaveMedicine');
+  btn.disabled = true;
+  try {
+    const res = state.editingId
+      ? await api({ action: 'medicines', id: state.editingId }, { method: 'PUT', body })
+      : await api({ action: 'medicines' }, { method: 'POST', body });
+    modals.medicine.hide();
+    toast(res.message);
+    refreshAll();
+  } catch (err) {
+    showFormErrors(form, err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- Xem chi tiết ----------
+async function openDetail(id) {
+  try {
+    const { data: m } = await api({ action: 'medicines', id });
+    state.detailId = id;
+    $('#detailTitle').innerHTML = `${escapeHtml(m.name)} <span class="med-code text-muted fs-6 ms-1">${escapeHtml(m.code)}</span>`;
+    const row = (label, value) => `<div class="col-sm-6"><div class="detail-label">${label}</div><div class="fw-medium">${value || '<span class="text-muted">—</span>'}</div></div>`;
+    $('#detailBody').innerHTML = `
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="info-box"><div class="detail-label">Số lượng</div><div class="fs-5 fw-semibold">${number.format(m.quantity)}</div></div></div>
+        <div class="col-6 col-md-3"><div class="info-box"><div class="detail-label">Tồn kho</div><div class="fs-5 fw-semibold ${m.low_stock ? 'text-low-stock' : 'text-primary'}">${number.format(m.stock)} <span class="fs-6 text-muted">${escapeHtml(m.unit)}</span></div></div></div>
+        <div class="col-6 col-md-3"><div class="info-box"><div class="detail-label">Đơn giá</div><div class="fs-5 fw-semibold">${money.format(m.unit_price)}</div></div></div>
+        <div class="col-6 col-md-3"><div class="info-box"><div class="detail-label">Giá trị tồn</div><div class="fs-5 fw-semibold">${money.format(m.stock_value)}</div></div></div>
+      </div>
+      <div class="row g-3">
+        ${row('Nhóm thuốc', escapeHtml(m.category_name))}
+        ${row('Đơn vị tính', escapeHtml(m.unit))}
+        ${row('Hoạt chất / hàm lượng', escapeHtml(m.active_ingredient))}
+        ${row('Nhà sản xuất', escapeHtml(m.manufacturer))}
+        ${row('Hạn sử dụng', `${formatDate(m.expiry_date)} ${expiryBadge(m)}`)}
+        ${row('Tồn tối thiểu', `${number.format(m.min_stock)} ${m.low_stock ? '<span class="badge badge-soft-warning ms-1">Sắp hết hàng</span>' : ''}`)}
+        ${row('Ngày tạo', formatDate(m.created_at))}
+        ${row('Cập nhật lần cuối', formatDate(m.updated_at))}
+        <div class="col-12"><div class="detail-label">Ghi chú</div><div>${escapeHtml(m.description) || '<span class="text-muted">—</span>'}</div></div>
+      </div>`;
+    modals.detail.show();
+  } catch (e) { toast(e.message || 'Không tải được thông tin thuốc.', 'danger'); }
+}
+
+// ---------- Xóa (có modal xác nhận) ----------
+function confirmDelete(message, onConfirm) {
+  $('#confirmMessage').innerHTML = message;
+  state.onConfirm = onConfirm;
+  modals.confirm.show();
+}
+
+// ---------- Nhóm thuốc ----------
+function openCategoryForm(id = null) {
+  const form = $('#categoryForm');
+  form.reset();
+  clearFormErrors(form);
+  form.elements.id.value = id || '';
+  const c = state.categories.find((x) => x.id === id);
+  if (c) { form.elements.name.value = c.name; form.elements.description.value = c.description || ''; }
+  $('#categoryModalTitle').textContent = id ? 'Sửa nhóm thuốc' : 'Thêm nhóm thuốc';
+  modals.category.show();
+}
+
+async function submitCategory(e) {
+  e.preventDefault();
+  const form = e.target;
+  clearFormErrors(form);
+  if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+  const id = form.elements.id.value;
+  const body = { name: form.elements.name.value, description: form.elements.description.value };
+  try {
+    const res = id
+      ? await api({ action: 'categories', id }, { method: 'PUT', body })
+      : await api({ action: 'categories' }, { method: 'POST', body });
+    modals.category.hide();
+    toast(res.message);
+    refreshAll();
+  } catch (err) { showFormErrors(form, err); }
+}
+
+// ---------- Sự kiện ----------
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+function bindEvents() {
+  $('#searchInput').addEventListener('input', debounce((e) => { state.q = e.target.value.trim(); state.page = 1; loadMedicines(); }, 300));
+  $('#statusFilter').addEventListener('change', (e) => { state.status = e.target.value; state.page = 1; loadMedicines(); });
+  $('#sortSelect').addEventListener('change', (e) => { state.sort = e.target.value; state.page = 1; loadMedicines(); });
+  $('#perPageSelect').addEventListener('change', (e) => { state.per_page = Number(e.target.value); state.page = 1; loadMedicines(); });
+  $('#btnAddMedicine').addEventListener('click', () => openMedicineForm());
+  $('#btnAddCategory').addEventListener('click', () => openCategoryForm());
+  $('#medicineForm').addEventListener('submit', submitMedicine);
+  $('#categoryForm').addEventListener('submit', submitCategory);
+  $('#btnDetailEdit').addEventListener('click', () => { modals.detail.hide(); openMedicineForm(state.detailId); });
+
+  $('#btnClearFilters').addEventListener('click', () => {
+    Object.assign(state, { q: '', category_id: '', status: '', page: 1 });
+    $('#searchInput').value = ''; $('#statusFilter').value = '';
+    renderCategories(); loadMedicines();
+  });
+
+  $('#statCards').addEventListener('click', (e) => {
+    const card = e.target.closest('.stat-card');
+    if (!card) return;
+    state.status = state.status === card.dataset.status ? '' : card.dataset.status;
+    $('#statusFilter').value = state.status;
+    state.page = 1;
+    loadMedicines();
+  });
+
+  $('#pagination').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-page]');
+    if (!a) return;
+    e.preventDefault();
+    if (a.parentElement.classList.contains('disabled')) return;
+    state.page = Number(a.dataset.page);
+    loadMedicines();
+  });
+
+  $('#medicineTable').addEventListener('click', (e) => {
+    const view = e.target.closest('[data-view]'), edit = e.target.closest('[data-edit]'), del = e.target.closest('[data-delete]');
+    if (view) { e.preventDefault(); openDetail(Number(view.dataset.view)); }
+    if (edit) openMedicineForm(Number(edit.dataset.edit));
+    if (del) {
+      const id = Number(del.dataset.delete);
+      confirmDelete(`Bạn chắc chắn muốn xóa thuốc <strong>${escapeHtml(del.dataset.name)}</strong> (${escapeHtml(del.dataset.code)})? Thao tác này không thể hoàn tác.`, async () => {
+        const res = await api({ action: 'medicines', id }, { method: 'DELETE' });
+        toast(res.message);
+        refreshAll();
+      });
+    }
+  });
+
+  $('#categoryList').addEventListener('click', (e) => {
+    const edit = e.target.closest('[data-cat-edit]'), del = e.target.closest('[data-cat-delete]');
+    if (edit) { e.stopPropagation(); openCategoryForm(Number(edit.dataset.catEdit)); return; }
+    if (del) {
+      e.stopPropagation();
+      const c = state.categories.find((x) => x.id === Number(del.dataset.catDelete));
+      if (c.medicine_count > 0) { toast(`Nhóm "${c.name}" đang có ${c.medicine_count} thuốc, không thể xóa.`, 'warning'); return; }
+      confirmDelete(`Xóa nhóm <strong>${escapeHtml(c.name)}</strong>?`, async () => {
+        const res = await api({ action: 'categories', id: c.id }, { method: 'DELETE' });
+        if (String(state.category_id) === String(c.id)) state.category_id = '';
+        toast(res.message);
+        refreshAll();
+      });
+      return;
+    }
+    const item = e.target.closest('.category-item');
+    if (!item) return;
+    state.category_id = item.dataset.id;
+    state.page = 1;
+    renderCategories();
+    loadMedicines();
+  });
+
+  $('#btnConfirmDelete').addEventListener('click', async () => {
+    const btn = $('#btnConfirmDelete');
+    btn.disabled = true;
+    try { await state.onConfirm?.(); modals.confirm.hide(); }
+    catch (err) { toast(err.message || 'Không xóa được.', 'danger'); }
+    finally { btn.disabled = false; }
+  });
+}
+
+// ---------- Chế độ sáng / tối + font chữ ----------
+function saveSetting(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* trình duyệt chặn lưu: vẫn đổi được trong phiên này */ } }
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-bs-theme', theme);
+  const dark = theme === 'dark';
+  const btn = $('#themeToggle');
+  btn.innerHTML = `<i class="bi ${dark ? 'bi-sun' : 'bi-moon-stars'}"></i>`;
+  btn.title = dark ? 'Chế độ sáng' : 'Chế độ tối';
+  btn.setAttribute('aria-label', dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối');
+}
+
+function applyFont(font) {
+  document.documentElement.setAttribute('data-font', font);
+  document.querySelectorAll('#fontMenu [data-font]').forEach((el) => el.classList.toggle('active', el.dataset.font === font));
+}
+
+function bindAppearance() {
+  applyTheme(document.documentElement.getAttribute('data-bs-theme') || 'light');
+  applyFont(document.documentElement.getAttribute('data-font') || 'be-vietnam');
+  $('#themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    saveSetting('app-theme', next);
+  });
+  $('#fontMenu').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-font]');
+    if (!item) return;
+    applyFont(item.dataset.font);
+    saveSetting('app-font', item.dataset.font);
+  });
+}
+
+// ---------- Tài khoản: thông tin, đăng xuất, đổi mật khẩu ----------
+function showUser(user) {
+  const name = user.full_name || user.username;
+  const initials = name.trim().split(/\s+/).slice(-1)[0].charAt(0).toUpperCase();
+  $('#userAvatar').textContent = initials || '?';
+  $('#userName').textContent = name;
+  $('#userInfo').innerHTML = `${escapeHtml(name)}<div class="fw-normal small">@${escapeHtml(user.username)}</div>`;
+}
+
+function bindAccount() {
+  $('#btnLogout').addEventListener('click', async () => {
+    try { await api({ action: 'logout' }, { method: 'POST' }); } catch (e) { /* vẫn chuyển trang */ }
+    location.replace(LOGIN_PAGE);
+  });
+
+  $('#btnChangePassword').addEventListener('click', () => {
+    const form = $('#passwordForm');
+    form.reset();
+    clearFormErrors(form);
+    modals.password.show();
+  });
+
+  $('#passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    clearFormErrors(form);
+    form.confirm_password.setCustomValidity(form.confirm_password.value !== form.new_password.value ? 'mismatch' : '');
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+    try {
+      const res = await api({ action: 'change_password' }, { method: 'POST', body: {
+        current_password: form.current_password.value, new_password: form.new_password.value,
+      } });
+      modals.password.hide();
+      toast(res.message);
+    } catch (err) { showFormErrors(form, err); }
+  });
+}
+
+// ---------- Khởi động ----------
+document.addEventListener('DOMContentLoaded', async () => {
+  modals.medicine = new bootstrap.Modal('#medicineModal');
+  modals.detail = new bootstrap.Modal('#detailModal');
+  modals.category = new bootstrap.Modal('#categoryModal');
+  modals.confirm = new bootstrap.Modal('#confirmModal');
+  modals.password = new bootstrap.Modal('#passwordModal');
+
+  // Kiểm tra đăng nhập trước khi hiện trang
+  try {
+    const { data: user } = await api({ action: 'me' });
+    showUser(user);
+  } catch (e) {
+    if (!e.message?.startsWith('Phiên')) {      // lỗi khác 401: hiện trang để thấy thông báo lỗi
+      document.documentElement.classList.remove('auth-pending');
+      toast(e.message || 'Không kết nối được máy chủ.', 'danger');
+    }
+    return;
+  }
+  document.documentElement.classList.remove('auth-pending');
+  $('#todayLabel').textContent = 'Hôm nay: ' + new Date().toLocaleDateString('vi-VN');
+  bindAppearance();
+  bindAccount();
+  bindEvents();
+  await loadStats();
+  await Promise.all([loadCategories(), loadMedicines()]);
+});
+</script>
+</body>
+</html>

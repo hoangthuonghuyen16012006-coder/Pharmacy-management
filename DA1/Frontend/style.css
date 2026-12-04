@@ -1,0 +1,529 @@
+/* =================================================================
+   style.css - Giao diện Quản lý thuốc
+   Màu chủ đạo: hồng nhạt | Chế độ sáng / tối | Đổi font chữ
+   Dùng cùng Bootstrap 5.3 (chế độ tối qua thuộc tính data-bs-theme)
+   ================================================================= */
+
+/* ---------- 1. Bảng màu: CHẾ ĐỘ SÁNG ---------- */
+:root,
+[data-bs-theme="light"] {
+  --pink-50:  #fff7fa;
+  --pink-100: #fde8f0;
+  --pink-200: #f9d0df;
+  --pink-300: #f3abc4;
+  --pink-400: #ea84a8;
+  --pink-500: #d9578a;
+  --pink-600: #c44677;
+  --pink-700: #a3345f;
+
+  --app-bg: #fff7fa;               /* nền trang hồng rất nhạt */
+  --app-surface: #ffffff;          /* nền thẻ, bảng, modal */
+  --app-surface-2: #fdf1f5;        /* nền phụ: ô thông tin, hover */
+  --app-border: #f5dce6;
+  --app-text: #3b2a32;
+  --app-muted: #8b7380;
+
+  --app-primary: #d9578a;          /* nút chính: đủ đậm để chữ trắng dễ đọc */
+  --app-primary-hover: #c44677;
+  --app-on-primary: #ffffff;
+  --app-primary-soft: #fde8f0;     /* nền hồng nhạt cho mục đang chọn */
+  --app-primary-text: #a3345f;     /* chữ hồng đậm trên nền hồng nhạt */
+
+  --app-shadow: 0 6px 24px rgba(217, 87, 138, .08);
+  --app-shadow-hover: 0 10px 28px rgba(217, 87, 138, .16);
+
+  /* Ghi đè biến của Bootstrap */
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-emphasis-color: #2a1d23;
+  --bs-secondary-color: var(--app-muted);
+  --bs-secondary-bg: var(--app-surface-2);
+  --bs-tertiary-bg: var(--app-surface-2);
+  --bs-border-color: var(--app-border);
+  --bs-primary: #d9578a;
+  --bs-primary-rgb: 217, 87, 138;
+  --bs-primary-bg-subtle: #fde8f0;
+  --bs-primary-border-subtle: #f9d0df;
+  --bs-primary-text-emphasis: #a3345f;
+  --bs-link-color: #c44677;
+  --bs-link-color-rgb: 196, 70, 119;
+  --bs-link-hover-color: #a3345f;
+  --bs-link-hover-color-rgb: 163, 52, 95;
+  --bs-focus-ring-color: rgba(217, 87, 138, .25);
+
+  /* Màu trạng thái dạng "soft" */
+  --soft-success-bg: #e3f6ec;  --soft-success-text: #17784a;
+  --soft-warning-bg: #fff1d6;  --soft-warning-text: #8a5a00;
+  --soft-danger-bg:  #fde3e3;  --soft-danger-text:  #b42323;
+  --soft-blue-bg:    #e5eefc;  --soft-blue-text:    #2c5cb8;
+
+  color-scheme: light;
+}
+
+/* ---------- 2. Bảng màu: CHẾ ĐỘ TỐI ---------- */
+[data-bs-theme="dark"] {
+  --app-bg: #17121a;
+  --app-surface: #221a25;
+  --app-surface-2: #2b2130;
+  --app-border: #3b2d3d;
+  --app-text: #f3e7ed;
+  --app-muted: #b8a2ae;
+
+  --app-primary: #f48fb1;          /* hồng sáng trên nền tối, chữ trên nút màu tối */
+  --app-primary-hover: #f7a8c3;
+  --app-on-primary: #2b0f1b;
+  --app-primary-soft: rgba(244, 143, 177, .14);
+  --app-primary-text: #f8b6cc;
+
+  --app-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  --app-shadow-hover: 0 10px 28px rgba(244, 143, 177, .14);
+
+  --bs-body-bg: var(--app-bg);
+  --bs-body-color: var(--app-text);
+  --bs-emphasis-color: #ffffff;
+  --bs-secondary-color: var(--app-muted);
+  --bs-secondary-bg: var(--app-surface-2);
+  --bs-tertiary-bg: var(--app-surface-2);
+  --bs-border-color: var(--app-border);
+  --bs-primary: #f48fb1;
+  --bs-primary-rgb: 244, 143, 177;
+  --bs-primary-bg-subtle: rgba(244, 143, 177, .14);
+  --bs-primary-border-subtle: #6d3a52;
+  --bs-primary-text-emphasis: #f8b6cc;
+  --bs-link-color: #f48fb1;
+  --bs-link-color-rgb: 244, 143, 177;
+  --bs-link-hover-color: #f8b6cc;
+  --bs-link-hover-color-rgb: 248, 182, 204;
+  --bs-focus-ring-color: rgba(244, 143, 177, .3);
+
+  --soft-success-bg: rgba(64, 200, 130, .15);  --soft-success-text: #7be0aa;
+  --soft-warning-bg: rgba(255, 193, 7, .15);   --soft-warning-text: #ffd36b;
+  --soft-danger-bg:  rgba(255, 99, 99, .16);   --soft-danger-text:  #ff9b9b;
+  --soft-blue-bg:    rgba(110, 160, 255, .15); --soft-blue-text:    #a9c6ff;
+
+  color-scheme: dark;
+}
+
+/* ---------- 3. Font chữ (đổi bằng thuộc tính data-font trên thẻ <html>) ---------- */
+:root                          { --app-font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+[data-font="be-vietnam"]       { --app-font: 'Be Vietnam Pro', system-ui, sans-serif; }
+[data-font="nunito"]           { --app-font: 'Nunito', system-ui, sans-serif; }
+[data-font="quicksand"]        { --app-font: 'Quicksand', system-ui, sans-serif; }
+[data-font="lexend"]           { --app-font: 'Lexend', system-ui, sans-serif; }
+[data-font="montserrat"]       { --app-font: 'Montserrat', system-ui, sans-serif; }
+[data-font="system"]           { --app-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+:root { --bs-body-font-family: var(--app-font); }
+
+/* ---------- 4. Nền tảng ---------- */
+body {
+  font-family: var(--app-font);
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body,
+.card,
+.modal-content,
+.app-navbar,
+.form-control,
+.form-select,
+.list-group-item,
+.table {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+
+::selection { background: var(--pink-200, #f9d0df); color: #3b2a32; }
+
+h1, h2, h3, h4, h5, h6, .modal-title { font-weight: 600; letter-spacing: -.01em; }
+
+a { text-decoration: none; }
+
+/* ---------- 5. Thanh điều hướng ---------- */
+.app-navbar {
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+  box-shadow: 0 2px 12px rgba(217, 87, 138, .05);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 700;
+  color: var(--app-text) !important;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--app-primary-soft);
+  color: var(--app-primary-text);
+  font-size: 1.15rem;
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+.btn-icon:hover,
+.btn-icon:focus-visible,
+.btn-icon.show {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-text);
+  border-color: var(--app-primary-soft);
+}
+
+/* ---------- 6. Thẻ (card) ---------- */
+.card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-border-color: var(--app-border);
+  --bs-card-cap-bg: transparent;
+  border-radius: 16px;
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow);
+}
+.card-header { border-bottom-color: var(--app-border); }
+.card > .card-header:first-child { border-radius: 16px 16px 0 0; }
+
+/* Thẻ thống kê */
+.stat-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--app-shadow-hover); }
+.stat-card.active { border-color: var(--app-primary); box-shadow: 0 0 0 2px var(--app-primary-soft), var(--app-shadow-hover); }
+.stat-label { color: var(--app-muted); font-size: .85rem; }
+.stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.icon-pink   { background: var(--app-primary-soft); color: var(--app-primary-text); }
+.icon-green  { background: var(--soft-success-bg);  color: var(--soft-success-text); }
+.icon-amber  { background: var(--soft-warning-bg);  color: var(--soft-warning-text); }
+.icon-red    { background: var(--soft-danger-bg);   color: var(--soft-danger-text); }
+.icon-blue   { background: var(--soft-blue-bg);     color: var(--soft-blue-text); }
+
+/* Ô số liệu trong modal chi tiết */
+.info-box {
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+}
+
+/* ---------- 7. Nút ---------- */
+.btn { border-radius: 10px; font-weight: 500; }
+
+.btn-primary {
+  --bs-btn-color: var(--app-on-primary);
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-color: var(--app-on-primary);
+  --bs-btn-hover-bg: var(--app-primary-hover);
+  --bs-btn-hover-border-color: var(--app-primary-hover);
+  --bs-btn-active-color: var(--app-on-primary);
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+  --bs-btn-disabled-color: var(--app-on-primary);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+  box-shadow: 0 4px 14px rgba(var(--bs-primary-rgb), .25);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-primary-text);
+  --bs-btn-border-color: var(--pink-300, #f3abc4);
+  --bs-btn-hover-color: var(--app-on-primary);
+  --bs-btn-hover-bg: var(--app-primary);
+  --bs-btn-hover-border-color: var(--app-primary);
+  --bs-btn-active-color: var(--app-on-primary);
+  --bs-btn-active-bg: var(--app-primary-hover);
+  --bs-btn-active-border-color: var(--app-primary-hover);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-border-color: #6d3a52; }
+
+.btn-soft {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-text);
+  border: 1px solid transparent;
+}
+.btn-soft:hover { background: var(--app-primary); color: var(--app-on-primary); }
+
+.btn-light {
+  --bs-btn-bg: var(--app-surface-2);
+  --bs-btn-color: var(--app-text);
+  --bs-btn-border-color: var(--app-border);
+  --bs-btn-hover-bg: var(--app-border);
+  --bs-btn-hover-color: var(--app-text);
+  --bs-btn-hover-border-color: var(--app-border);
+  --bs-btn-active-bg: var(--app-border);
+  --bs-btn-active-color: var(--app-text);
+}
+
+/* Nút thao tác nhỏ trong bảng */
+.btn-action {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-muted);
+}
+.btn-action:hover            { background: var(--app-primary-soft); color: var(--app-primary-text); border-color: transparent; }
+.btn-action.danger:hover     { background: var(--soft-danger-bg);   color: var(--soft-danger-text);   border-color: transparent; }
+
+/* ---------- 8. Form ---------- */
+.form-control,
+.form-select,
+.input-group-text {
+  border-radius: 10px;
+  border-color: var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+.input-group > .input-group-text { background-color: var(--app-surface); color: var(--app-muted); }
+.form-control::placeholder { color: var(--app-muted); opacity: .8; }
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--pink-300, #f3abc4);
+  box-shadow: 0 0 0 .22rem rgba(var(--bs-primary-rgb), .18);
+  background-color: var(--app-surface);
+  color: var(--app-text);
+}
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus { border-color: #a25478; }
+.form-label { font-weight: 500; font-size: .9rem; }
+
+/* ---------- 9. Bảng ---------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--app-text);
+  --bs-table-border-color: var(--app-border);
+  --bs-table-hover-bg: var(--app-primary-soft);
+  --bs-table-hover-color: var(--app-text);
+}
+.table thead th {
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--app-muted);
+  background: var(--app-surface-2);
+  border-bottom: 0;
+  white-space: nowrap;
+  padding-top: .8rem;
+  padding-bottom: .8rem;
+}
+.table thead th:first-child { border-radius: 10px 0 0 10px; }
+.table thead th:last-child  { border-radius: 0 10px 10px 0; }
+.table td { vertical-align: middle; padding-top: .75rem; padding-bottom: .75rem; }
+
+.med-code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: .82rem;
+  padding: .15rem .45rem;
+  border-radius: 6px;
+  background: var(--app-surface-2);
+  color: var(--app-primary-text);
+}
+.med-name { font-weight: 600; color: var(--app-text); }
+.med-name:hover { color: var(--app-primary-text); }
+
+/* ---------- 10. Badge ---------- */
+.badge { font-weight: 600; border-radius: 999px; padding: .38em .7em; }
+.badge-category      { background: var(--app-primary-soft); color: var(--app-primary-text); }
+.badge-count         { background: var(--app-surface-2);    color: var(--app-muted); border: 1px solid var(--app-border); }
+.badge-soft-success  { background: var(--soft-success-bg);  color: var(--soft-success-text); }
+.badge-soft-warning  { background: var(--soft-warning-bg);  color: var(--soft-warning-text); }
+.badge-soft-danger   { background: var(--soft-danger-bg);   color: var(--soft-danger-text); }
+.text-low-stock      { color: var(--soft-warning-text); font-weight: 600; }
+
+/* ---------- 11. Danh sách nhóm thuốc ---------- */
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-color: var(--app-text);
+  --bs-list-group-border-color: var(--app-border);
+  --bs-list-group-action-hover-bg: var(--app-surface-2);
+  --bs-list-group-action-hover-color: var(--app-text);
+  --bs-list-group-action-active-bg: var(--app-primary-soft);
+  --bs-list-group-active-bg: var(--app-primary-soft);
+  --bs-list-group-active-color: var(--app-primary-text);
+  --bs-list-group-active-border-color: var(--app-border);
+}
+.category-item { cursor: pointer; padding-top: .7rem; padding-bottom: .7rem; }
+.category-item.active { font-weight: 600; box-shadow: inset 3px 0 0 var(--app-primary); }
+.category-item.active .badge-count { background: var(--app-primary); color: var(--app-on-primary); border-color: transparent; }
+.category-item .actions { visibility: hidden; }
+.category-item:hover .actions { visibility: visible; }
+.category-item .actions .btn { color: var(--app-muted); }
+.category-item .actions .btn:hover { color: var(--app-primary-text); background: var(--app-primary-soft); }
+.category-item .actions .btn.danger:hover { color: var(--soft-danger-text); background: var(--soft-danger-bg); }
+
+/* ---------- 12. Phân trang, dropdown, modal, toast ---------- */
+.pagination {
+  --bs-pagination-color: var(--app-primary-text);
+  --bs-pagination-bg: var(--app-surface);
+  --bs-pagination-border-color: var(--app-border);
+  --bs-pagination-hover-color: var(--app-primary-text);
+  --bs-pagination-hover-bg: var(--app-primary-soft);
+  --bs-pagination-hover-border-color: var(--app-border);
+  --bs-pagination-focus-color: var(--app-primary-text);
+  --bs-pagination-focus-bg: var(--app-primary-soft);
+  --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .2);
+  --bs-pagination-active-color: var(--app-on-primary);
+  --bs-pagination-active-bg: var(--app-primary);
+  --bs-pagination-active-border-color: var(--app-primary);
+  --bs-pagination-disabled-color: var(--app-muted);
+  --bs-pagination-disabled-bg: var(--app-surface);
+  --bs-pagination-disabled-border-color: var(--app-border);
+  gap: 4px;
+}
+.pagination .page-link { border-radius: 8px !important; min-width: 34px; text-align: center; }
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--app-surface);
+  --bs-dropdown-border-color: var(--app-border);
+  --bs-dropdown-link-color: var(--app-text);
+  --bs-dropdown-link-hover-bg: var(--app-primary-soft);
+  --bs-dropdown-link-hover-color: var(--app-primary-text);
+  --bs-dropdown-link-active-bg: var(--app-primary);
+  --bs-dropdown-link-active-color: var(--app-on-primary);
+  --bs-dropdown-header-color: var(--app-muted);
+  border-radius: 12px;
+  box-shadow: var(--app-shadow-hover);
+  padding: .4rem;
+}
+.dropdown-item { border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.dropdown-item .bi-check2 { visibility: hidden; }
+.dropdown-item.active .bi-check2 { visibility: visible; }
+
+.modal-content {
+  --bs-modal-bg: var(--app-surface);
+  --bs-modal-border-color: var(--app-border);
+  --bs-modal-header-border-color: var(--app-border);
+  --bs-modal-footer-border-color: var(--app-border);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+}
+.modal-header .modal-title i { color: var(--app-primary-text); }
+.detail-label { color: var(--app-muted); font-size: .82rem; margin-bottom: .15rem; }
+
+.toast { border-radius: 12px; }
+
+/* ---------- 13. Thanh cuộn ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--pink-300, #6d3a52) transparent; }
+[data-bs-theme="dark"] * { scrollbar-color: #6d3a52 transparent; }
+
+/* ---------- 14. Responsive ---------- */
+@media (max-width: 991.98px) {
+  .category-item .actions { visibility: visible; }
+  .stat-value { font-size: 1.35rem; }
+}
+@media (max-width: 575.98px) {
+  .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+  .card-body { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* ---------- 15. Trang đăng nhập ---------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 15% 20%, var(--app-primary-soft) 0, transparent 40%),
+    radial-gradient(circle at 85% 80%, var(--app-primary-soft) 0, transparent 45%),
+    var(--app-bg);
+}
+
+.login-shell {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  padding: 0;
+}
+
+.login-aside {
+  position: relative;
+  padding: 3rem 2.5rem;
+  background: var(--app-primary-soft);
+  color: var(--app-primary-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.login-aside h2 { font-size: 1.6rem; font-weight: 700; color: var(--app-text); line-height: 1.3; }
+.login-aside p { color: var(--app-muted); margin-bottom: 0; }
+.login-aside .feature { display: flex; align-items: center; gap: .75rem; color: var(--app-text); font-size: .92rem; }
+.login-aside .feature i {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--app-surface); color: var(--app-primary-text); flex-shrink: 0;
+}
+.login-aside .pill-deco {
+  position: absolute; right: -40px; bottom: -40px; font-size: 11rem; opacity: .08; color: var(--app-primary); transform: rotate(-25deg);
+  pointer-events: none;
+}
+
+.login-form { padding: 3rem 2.75rem; }
+.login-form h1 { font-size: 1.5rem; font-weight: 700; }
+.login-form .form-control { padding-top: .7rem; padding-bottom: .7rem; }
+.login-form .btn-primary { padding-top: .7rem; padding-bottom: .7rem; }
+.password-toggle { border-left: 0 !important; color: var(--app-muted) !important; }
+.password-toggle:hover { color: var(--app-primary-text) !important; }
+.input-group .form-control:not(:last-child) { border-right: 0; }
+.input-group:focus-within .input-group-text,
+.input-group:focus-within .password-toggle { border-color: var(--pink-300, #f3abc4); }
+[data-bs-theme="dark"] .input-group:focus-within .input-group-text,
+[data-bs-theme="dark"] .input-group:focus-within .password-toggle { border-color: #a25478; }
+
+.login-corner { position: fixed; top: 1rem; right: 1rem; display: flex; gap: .5rem; z-index: 10; }
+
+@media (max-width: 767.98px) {
+  .login-shell { grid-template-columns: 1fr; max-width: 440px; }
+  .login-aside { display: none; }
+  .login-form { padding: 2rem 1.5rem; }
+}
+
+/* Ẩn trang chính cho tới khi xác nhận đã đăng nhập (tránh lộ giao diện rồi mới chuyển trang) */
+.auth-pending body { visibility: hidden; }
+
+/* Menu người dùng trên thanh điều hướng */
+.user-chip {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .25rem .75rem .25rem .25rem; border-radius: 999px;
+  border: 1px solid var(--app-border); background: var(--app-surface); color: var(--app-text);
+}
+.user-chip:hover, .user-chip.show { background: var(--app-primary-soft); color: var(--app-primary-text); border-color: transparent; }
+.user-avatar {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--app-primary); color: var(--app-on-primary); font-weight: 700; font-size: .85rem;
+}
